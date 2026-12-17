@@ -1,0 +1,36 @@
+{
+  "name": "kilacoin",
+  "version": "1.0.0",
+  "description": "Personal expense tracker with private accounts and guest demos",
+  "main": "server.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js",
+    "migrate": "node migrate.js",
+    "build": "node assets.js",
+    "prestart": "node assets.js"
+  },
+  "keywords": [],
+  "author": "Plotbase Technologies",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "lucide": "^1.94.0",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
