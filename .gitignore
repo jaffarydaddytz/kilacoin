@@ -1,7 +1,26 @@
+# Dependencies
 node_modules/
-.env*
+
+# Environment variables
+.env
+.env.*
 !.env.example
-public/vendor/
+
+# Deployment
 .vercel/
-*.log
+
+# Test artifacts
+coverage/
+.nyc_output/
+
+# Credentials
+*.pem
+*.key
+
+# Operating system
 .DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
