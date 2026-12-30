@@ -1,0 +1,3 @@
+-- Supplemental indexes are already created alongside their tables in schema.sql.
+-- This file is intentionally retained as a deployment checklist placeholder so
+-- future performance-only indexes can be reviewed independently.
