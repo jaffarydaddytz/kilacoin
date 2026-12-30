@@ -5,9 +5,33 @@ import cors from 'cors';
 import { pool } from './config/database.js';
 import { successResponse, errorResponse } from './utils/response.js';
 
+import authRoutes from './modules/auth/auth.routes.js';
+
 // Initialize Express
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Log incoming requests and outgoing responses
+app.use((req, res, next) => {
+
+    // Record request start time
+    const start = Date.now();
+
+    // Log incoming request
+    console.log(`[REQUEST] ${req.method} ${req.path}`);
+
+    // Log completed response
+    res.on('finish', () => {
+
+        const duration = Date.now() - start;
+
+        console.log(
+            `[RESPONSE] ${req.method} ${req.path} ${res.statusCode} ${duration}ms`
+        );
+    });
+
+    next();
+});
 
 // Security middleware
 app.disable('x-powered-by');
@@ -20,6 +44,10 @@ app.use(cors({
 
 // Request body parsing
 app.use(express.json({ limit: '100kb' }));
+
+
+//Mount Router
+app.use('/api/v1/auth', authRoutes);
 
 // Health endpoint
 app.get('/health', (req, res) => {
@@ -37,6 +65,8 @@ app.get('/ready', async (req, res) => {
     }
 });
 
+
+//start server for incoming requests and outgoing response
 app.listen(PORT, () => {
     console.log(`KilaCoin API is running on port ${PORT}`);
 });
