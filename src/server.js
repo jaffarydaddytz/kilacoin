@@ -1,4 +1,10 @@
 import 'dotenv/config';
+
+import { requestId } from './middleware/request-id.middleware.js';
+import {
+    notFound,
+    globalErrorHandler
+} from './middleware/error.middleware.js';
 import financeRoutes from './modules/finance/finance.routes.js';
 import expectedIncomeRoutes from './modules/expected-incomes/expected-incomes.routes.js';
 import incomeSourceRoutes from './modules/income-sources/income-sources.routes.js';
@@ -18,6 +24,8 @@ import accountRoutes from './modules/accounts/accounts.routes.js';
 import paydayRoutes from './modules/paydays/paydays.routes.js';
 
 const app = express();
+
+app.use(requestId);
 const PORT = process.env.PORT || 3000;
 
 // Log incoming requests and outgoing responses
@@ -87,6 +95,12 @@ app.get('/ready', async (req, res) => {
 
 
 //start server for incoming requests and outgoing response
+// Return JSON for unknown endpoints
+app.use(notFound);
+
+// Handle unexpected errors
+app.use(globalErrorHandler);
+
 app.listen(PORT, () => {
     console.log(`KilaCoin API is running on port ${PORT}`);
 });
