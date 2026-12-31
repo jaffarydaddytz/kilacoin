@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import expenseRoutes from './modules/expenses/expenses.routes.js';
 import binderRoutes from './modules/binders/binders.routes.js';
 import express from 'express';
 import helmet from 'helmet';
@@ -56,6 +57,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/accounts', accountRoutes);
 
 // Mount Payday routes
+app.use('/api/v1/expenses', expenseRoutes);
 app.use('/api/v1', binderRoutes);
 app.use('/api/v1/paydays', paydayRoutes);
 
