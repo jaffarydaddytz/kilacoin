@@ -311,6 +311,18 @@ export const reserveEnvelope = async (
                 fail('Invalid or unavailable cash transfer', 409);
             }
 
+            const reversalCheck = await client.query(
+                `SELECT id FROM transactions
+                 WHERE user_id=$1
+                   AND reversal_of_id=$2
+                   AND status='POSTED'`,
+                [userId, payday.transfer_id]
+            );
+
+            if (reversalCheck.rows.length) {
+                fail('Reversed transfer cannot fund an envelope', 409);
+            }
+
             const capacity = await client.query(
                 `SELECT COALESCE(SUM(amount),0) + $3::numeric
                     <= $4::numeric AS allowed
