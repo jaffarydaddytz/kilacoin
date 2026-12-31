@@ -1,0 +1,1304 @@
+{
+  "info": {
+    "name": "KilaCoin API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "List money types",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/accounts/money-types",
+            "header": []
+          }
+        },
+        {
+          "name": "List account purposes",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/accounts/purposes",
+            "header": []
+          }
+        },
+        {
+          "name": "Create financial account",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/accounts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"money_type_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "List user accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/accounts",
+            "header": []
+          }
+        },
+        {
+          "name": "Get account details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/accounts/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Update financial account",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/accounts/{{id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Archive financial account",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/accounts/{{id}}/archive",
+            "header": []
+          }
+        },
+        {
+          "name": "Restore financial account",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/accounts/{{id}}/restore",
+            "header": []
+          }
+        },
+        {
+          "name": "List account history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/accounts/{{id}}/history",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"\",\n  \"last_name\": \"\",\n  \"email\": \"demo@example.com\",\n  \"password\": \"ExamplePassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"ExamplePassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get authenticated user",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/auth/me",
+            "header": []
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/logout",
+            "header": []
+          }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/forgot-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/reset-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"new_password\": \"ExamplePassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/verify-email",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Request verification",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/request-verification",
+            "header": []
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/auth/change-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"ExamplePassword123!\",\n  \"new_password\": \"ExamplePassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout all",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/logout-all",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Binders",
+      "item": [
+        {
+          "name": "Add binder",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/money-binders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"name\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List binders",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/money-binders",
+            "header": []
+          }
+        },
+        {
+          "name": "Binder details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/money-binders/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Add envelope",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/money-binders/{{id}}/envelopes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List envelopes",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/money-binders/{{id}}/envelopes",
+            "header": []
+          }
+        },
+        {
+          "name": "Allocate envelope",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/envelopes/{{id}}/allocate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Release envelope",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/envelopes/{{id}}/release",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Envelope history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/envelopes/{{id}}/history",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expected Incomes",
+      "item": [
+        {
+          "name": "Create expected income",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/expected-incomes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"income_source_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"expected_amount\": \"10000\",\n  \"expected_date\": \"2026-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List expected incomes",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/expected-incomes",
+            "header": []
+          }
+        },
+        {
+          "name": "Expected income summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/expected-incomes/summary",
+            "header": []
+          }
+        },
+        {
+          "name": "Expected income details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/expected-incomes/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Edit expected income",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/expected-incomes/{{id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Cancel income",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/expected-incomes/{{id}}/cancel",
+            "header": []
+          }
+        },
+        {
+          "name": "Expected incomes  id receipts",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/expected-incomes/{{id}}/receipts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receipt_id\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "List expense categories",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/expenses/categories",
+            "header": []
+          }
+        },
+        {
+          "name": "Create expense",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/expenses",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"category_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List expenses",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/expenses",
+            "header": []
+          }
+        },
+        {
+          "name": "Expense details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/expenses/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Reverse expense controller",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/expenses/{{id}}/reverse",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Income Plans",
+      "item": [
+        {
+          "name": "Income plans",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/income-plans",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"cycle_start\": \"2026-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Income plans",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/income-plans",
+            "header": []
+          }
+        },
+        {
+          "name": "Income plans  id",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/income-plans/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Income plans  id allocations",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/income-plans/{{id}}/allocations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"planned_amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Income plans  id allocations  allocation id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/v1/income-plans/{{id}}/allocations/{{allocationId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Income plans  id finalize",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/income-plans/{{id}}/finalize",
+            "header": []
+          }
+        },
+        {
+          "name": "Income plans  id revisions",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/income-plans/{{id}}/revisions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Income plans  id execute",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/income-plans/{{id}}/execute",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receipt_id\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goals",
+      "item": [
+        {
+          "name": "Goals",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/goals",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"target_amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Goals",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/goals",
+            "header": []
+          }
+        },
+        {
+          "name": "Goals  id events",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/goals/{{id}}/events",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"CONTRIBUTION\",\n  \"amount\": \"10000\",\n  \"transaction_id\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Goals  id events",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/goals/{{id}}/events",
+            "header": []
+          }
+        },
+        {
+          "name": "Goals  id schedules",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/goals/{{id}}/schedules",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduled_amount\": \"10000\",\n  \"frequency\": \"\",\n  \"next_due_date\": \"2026-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Goals  id schedules",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/goals/{{id}}/schedules",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "item": [
+        {
+          "name": "Contacts",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/contacts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Contacts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/contacts",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Debts",
+      "item": [
+        {
+          "name": "Debts",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/debts",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contact_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"name\": \"\",\n  \"debt_type\": \"PAYABLE\",\n  \"original_amount\": \"10000\",\n  \"debt_date\": \"2026-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Debts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/debts",
+            "header": []
+          }
+        },
+        {
+          "name": "Debts  id payments",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/debts/{{id}}/payments",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"10000\",\n  \"account_id\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Debts  id history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/debts/{{id}}/history",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Budgets",
+      "item": [
+        {
+          "name": "Budgets",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/budgets",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"start_date\": \"2026-12-31\",\n  \"end_date\": \"2026-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Budgets",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/budgets",
+            "header": []
+          }
+        },
+        {
+          "name": "Budgets  id items",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/budgets/{{id}}/items",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"allocated_amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Budgets  id performance",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/budgets/{{id}}/performance",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Financial Decisions",
+      "item": [
+        {
+          "name": "Financial decisions",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/financial-decisions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"proposed_amount\": \"10000\",\n  \"reason\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Financial decisions",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/financial-decisions",
+            "header": []
+          }
+        },
+        {
+          "name": "Financial decisions  id decide",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/financial-decisions/{{id}}/decide",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"\",\n  \"reason\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Financial decisions  id execute",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/financial-decisions/{{id}}/execute",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_id\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconciliations",
+      "item": [
+        {
+          "name": "Reconciliations",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/reconciliations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"observed_balance\": \"10000\",\n  \"reason\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reconciliations",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/reconciliations",
+            "header": []
+          }
+        },
+        {
+          "name": "Reconciliations  id confirm",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/reconciliations/{{id}}/confirm",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Reconciliations  id cancel",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/reconciliations/{{id}}/cancel",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Reports cash flow",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/reports/cash-flow",
+            "header": []
+          }
+        },
+        {
+          "name": "Reports spending",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/reports/spending",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/dashboard",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preferences",
+      "item": [
+        {
+          "name": "Preferences",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/preferences",
+            "header": []
+          }
+        },
+        {
+          "name": "Preferences",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/preferences",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Income Sources",
+      "item": [
+        {
+          "name": "Create income source",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/income-sources",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List income sources",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/income-sources",
+            "header": []
+          }
+        },
+        {
+          "name": "Income source details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/income-sources/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Edit income source",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/income-sources/{{id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Archive income source",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/income-sources/{{id}}/archive",
+            "header": []
+          }
+        },
+        {
+          "name": "Restore income source",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/v1/income-sources/{{id}}/restore",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paydays",
+      "item": [
+        {
+          "name": "Create destination controller",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/paydays/destinations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"destination_type\": \"ACCOUNT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List destinations controller",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/paydays/destinations",
+            "header": []
+          }
+        },
+        {
+          "name": "Create allocation controller",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/paydays/{{id}}/allocations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List allocations controller",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/paydays/{{id}}/allocations",
+            "header": []
+          }
+        },
+        {
+          "name": "List income categories",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/paydays/categories",
+            "header": []
+          }
+        },
+        {
+          "name": "Create user payday",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/paydays",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"receiving_account_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List paydays",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/paydays",
+            "header": []
+          }
+        },
+        {
+          "name": "Get payday details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/paydays/{{id}}",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Create transfer",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/transfers",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_account_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"destination_account_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"amount\": \"10000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List transfers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/transfers",
+            "header": []
+          }
+        },
+        {
+          "name": "Transfer details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/transfers/{{id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Reverse transfer controller",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/transfers/{{id}}/reverse",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Check health",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Check readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ready",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
