@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import binderRoutes from './modules/binders/binders.routes.js';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -6,8 +7,11 @@ import { pool } from './config/database.js';
 import { successResponse, errorResponse } from './utils/response.js';
 
 import authRoutes from './modules/auth/auth.routes.js';
+import accountRoutes from './modules/accounts/accounts.routes.js';
 
 // Initialize Express
+import paydayRoutes from './modules/paydays/paydays.routes.js';
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -48,6 +52,12 @@ app.use(express.json({ limit: '100kb' }));
 
 //Mount Router
 app.use('/api/v1/auth', authRoutes);
+//Mount financial account routes
+app.use('/api/v1/accounts', accountRoutes);
+
+// Mount Payday routes
+app.use('/api/v1', binderRoutes);
+app.use('/api/v1/paydays', paydayRoutes);
 
 // Health endpoint
 app.get('/health', (req, res) => {
