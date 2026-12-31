@@ -85,15 +85,40 @@ export const createUser = async(user)=>{
 
 
 //create a user authentication session
-export const createSession  = async(session)=>{
+export const createSession = async (session) => {
+
     const result = await pool.query(
-        'INSERT INTO user_sessions(user_id, token_id, expires_at) VALUES ($1, $2, $3) RETURNING id', [session.user_id, session.token_id, session.expires_at]
+        `WITH authenticated_user AS (
+            SELECT id
+            FROM users
+            WHERE id = $1
+              AND password_hash = $4
+              AND status = 'ACTIVE'
+            FOR UPDATE
+        )
+        INSERT INTO user_sessions (
+            user_id, token_id, expires_at
+        )
+        SELECT id, $2, $3
+        FROM authenticated_user
+        RETURNING id`,
+        [
+            session.user_id,
+            session.token_id,
+            session.expires_at,
+            session.password_hash
+        ]
     );
 
-    return result.rows[0];
-}
+    if (!result.rowCount) {
+        const error = new Error('Please log in again');
+        error.statusCode = 401;
+        throw error;
+    }
 
-// Retrieve an authentication session and its user status
+    return result.rows[0];
+};
+
 export const findSession = async (tokenId, userId) => {
 
     const result = await pool.query(

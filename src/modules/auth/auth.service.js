@@ -170,6 +170,7 @@ export const loginUser = async (credentials) => {
 
   // Create authentication session
   await createSession({
+    password_hash: user.password_hash,
     user_id: user.id,
     token_id: tokenId,
     expires_at: expiresAt,
