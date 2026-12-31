@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import transferRoutes from './modules/transfers/transfers.routes.js';
 import expenseRoutes from './modules/expenses/expenses.routes.js';
 import binderRoutes from './modules/binders/binders.routes.js';
 import express from 'express';
@@ -58,6 +59,7 @@ app.use('/api/v1/accounts', accountRoutes);
 
 // Mount Payday routes
 app.use('/api/v1/expenses', expenseRoutes);
+app.use('/api/v1/transfers', transferRoutes);
 app.use('/api/v1', binderRoutes);
 app.use('/api/v1/paydays', paydayRoutes);
 
