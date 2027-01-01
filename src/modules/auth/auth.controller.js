@@ -1,3 +1,10 @@
+import {
+    trustedBrowser,
+    setSessionCookie,
+    clearSessionCookie
+} from '../../config/session-cookie.js';
+
+import { pool as sessionPool } from '../../config/database.js';
 import { registerUser, loginUser, logoutUser } from './auth.service.js';
 import { successResponse, errorResponse } from '../../utils/response.js';
 
@@ -47,7 +54,37 @@ return errorResponse(res, 'Registration failed', 500);
 export const login = async (req, res)=>{
     try {
         //authenticate the user
+        const browserLogin = req.get('X-KilaCoin-Client') === 'web';
+
+        if (browserLogin && !trustedBrowser(req)) {
+            return errorResponse(
+                res,
+                'Untrusted browser request',
+                403
+            );
+        }
+
         const result = await loginUser(req.body);
+
+        res.set('Cache-Control', 'no-store');
+
+        if (browserLogin) {
+            setSessionCookie(
+                res,
+                result.token,
+                result.expires_at
+            );
+
+            return successResponse(
+                res,
+                'Login successful',
+                {
+                    user: result.user,
+                    expires_at: result.expires_at
+                },
+                200
+            );
+        }
 
         //return succesful login response
         return successResponse(res, 'login succesful', result, 200);
@@ -68,20 +105,69 @@ export const login = async (req, res)=>{
 }
 
 // Return authenticated user information
-export const getAuthenticatedUser = (req, res) => {
 
-    return successResponse(
-        res,
-        'User authenticated successfully',
-        req.user,
-        200
-    );
+export const getAuthenticatedUser = async (req, res) => {
+
+    res.set('Cache-Control', 'no-store');
+
+    try {
+
+        // Preserve the current response for Bearer clients
+        if (!req.browserSession) {
+            return successResponse(
+                res,
+                'User authenticated successfully',
+                req.user,
+                200
+            );
+        }
+
+        const result = await sessionPool.query(
+            `SELECT
+                id,
+                first_name,
+                last_name,
+                email,
+                phone_number,
+                status
+             FROM users
+             WHERE id = $1
+             AND status = 'ACTIVE'`,
+            [req.user.id]
+        );
+
+        if (!result.rows.length) {
+            return errorResponse(
+                res,
+                'Invalid session',
+                401
+            );
+        }
+
+        return successResponse(
+            res,
+            'User authenticated successfully',
+            {
+                ...req.user,
+                user: result.rows[0]
+            },
+            200
+        );
+
+    } catch (error) {
+        console.error(
+            'Session restoration failed:',
+            error.message
+        );
+
+        return errorResponse(
+            res,
+            'Failed to restore session',
+            500
+        );
+    }
 };
 
-
-
-//Handle user logout requests
-// Handle user logout requests
 export const logout = async (req, res) => {
 
     try {
@@ -91,6 +177,10 @@ export const logout = async (req, res) => {
 
         // Revoke the current session
         await logoutUser(session_id, id);
+
+        if (req.browserSession) {
+            clearSessionCookie(res);
+        }
 
         // Return successful logout response
         return successResponse(res, 'Logout successful');

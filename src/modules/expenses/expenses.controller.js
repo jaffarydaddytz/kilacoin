@@ -72,3 +72,15 @@ export const reverseExpenseController = handler(
     'Expense reversed successfully',
     201
 );
+
+
+// Preview expense without changing financial records.
+export const previewExpense = handler(
+    req => recordExpense(
+        req.user.id,
+        req.body,
+        req.get('Idempotency-Key'),
+        true
+    ),
+    'Expense preview retrieved successfully'
+);

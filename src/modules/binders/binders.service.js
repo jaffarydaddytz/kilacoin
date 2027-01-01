@@ -1,4 +1,9 @@
 import {
+    provisionCashBinders,
+    insertManyEnvelopes
+} from './binders.repository.js';
+
+import {
     fail,
     insertBinder,
     findBinders,
@@ -149,3 +154,59 @@ export const moveReservation = async (
 
 export const getEnvelopeHistory = (userId, envelopeId) =>
     findEnvelopeHistory(userId, validateId(envelopeId));
+
+
+// Prepare default cash binder and link existing cash accounts.
+export const ensureUserBinders = async (userId) => {
+    return provisionCashBinders(userId);
+};
+
+// Validate bulk envelope creation.
+export const createManyEnvelopes = async (
+    userId,
+    binderId,
+    data
+) => {
+
+    validateId(binderId);
+
+    validateBody(data, ['names']);
+
+    if (!Array.isArray(data.names)) {
+        fail('Envelope names must be an array');
+    }
+
+    if (data.names.length === 0) {
+        fail('Provide at least one envelope name');
+    }
+
+    if (data.names.length > 100) {
+        fail('Maximum 100 envelopes per request');
+    }
+
+    const names = data.names.map(name => {
+
+        if (
+            typeof name !== 'string' ||
+            /[\r\n\u0000]/.test(name)
+        ) {
+            fail('Invalid envelope name');
+        }
+
+        return validateName(name);
+    });
+
+    const normalized = names.map(
+        name => name.toLowerCase()
+    );
+
+    if (new Set(normalized).size !== normalized.length) {
+        fail('Duplicate envelope names', 409);
+    }
+
+    return insertManyEnvelopes(
+        userId,
+        binderId,
+        names
+    );
+};

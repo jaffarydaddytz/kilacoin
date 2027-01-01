@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { pool } from '../../config/database.js';
 
 export function fail(message, statusCode = 400) {
@@ -187,7 +188,7 @@ async function audit(client, userId, action, type, data) {
 }
 
 // Create transfer and optional fee expense
-export const insertTransfer = async (userId, data) => {
+export const insertTransfer = async (userId, data, review = {}) => {
 
     return transaction(async client => {
 
@@ -232,6 +233,77 @@ export const insertTransfer = async (userId, data) => {
             data.amount,
             data.fee_amount
         );
+
+        if (
+            review.preview ||
+            review.confirmation !== undefined
+        ) {
+            const result = await client.query(
+                `SELECT
+                    s.current_balance::text AS source_before,
+
+                    (
+                        s.current_balance
+                        - $4::numeric
+                        - $5::numeric
+                    )::text AS source_after,
+
+                    d.current_balance::text AS destination_before,
+
+                    (
+                        d.current_balance + $4::numeric
+                    )::text AS destination_after,
+
+                    (
+                        $4::numeric + $5::numeric
+                    )::text AS total_deduction
+
+                 FROM v_account_balances s
+
+                 JOIN v_account_balances d
+                   ON d.user_id = s.user_id
+
+                 WHERE s.user_id = $1
+                   AND s.account_id = $2
+                   AND d.account_id = $3`,
+
+                [
+                    userId,
+                    source.id,
+                    destination.id,
+                    data.amount,
+                    data.fee_amount
+                ]
+            );
+
+            if (result.rows.length !== 1) {
+                fail('Balance unavailable', 409);
+            }
+
+            const snapshot = {
+                ...data,
+                source_account_name: source.name,
+                destination_account_name: destination.name,
+                currency: source.currency,
+                ...result.rows[0]
+            };
+
+            // Preview without posting transactions
+            if (review.preview) {
+                return snapshot;
+            }
+
+            // Reject outdated or altered confirmations
+            if (!isDeepStrictEqual(
+                snapshot,
+                review.confirmation
+            )) {
+                fail(
+                    'Transfer changed. Review the current amounts again.',
+                    409
+                );
+            }
+        }
 
         const transfer = await insertTransaction(client, userId, {
             type: 'TRANSFER',

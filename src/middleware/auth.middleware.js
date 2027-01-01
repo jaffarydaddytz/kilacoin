@@ -1,3 +1,7 @@
+import {
+    SESSION_COOKIE,
+    trustedBrowser
+} from '../config/session-cookie.js';
 import jwt from 'jsonwebtoken';
 import { findSession } from '../modules/auth/auth.repository.js';
 import { errorResponse } from '../utils/response.js';
@@ -8,13 +12,41 @@ export const authenticate = async (req, res, next) => {
     // Retrieve the authorization header
     const authorization = req.headers.authorization;
 
-    // Verify that a Bearer token was supplied
-    if (!authorization || !authorization.startsWith('Bearer ')) {
-        return errorResponse(res, 'Authentication required', 401);
+    let token;
+
+    if (authorization !== undefined) {
+
+        if (!authorization.startsWith('Bearer ')) {
+            return errorResponse(
+                res,
+                'Authentication required',
+                401
+            );
+        }
+
+        token = authorization.slice(7).trim();
+
+    } else if (req.cookies?.[SESSION_COOKIE]) {
+
+        if (!trustedBrowser(req)) {
+            return errorResponse(
+                res,
+                'Untrusted browser request',
+                403
+            );
+        }
+
+        token = req.cookies[SESSION_COOKIE];
+        req.browserSession = true;
     }
 
-    // Extract the JWT
-    const token = authorization.slice(7).trim();
+    if (!token || typeof token !== 'string') {
+        return errorResponse(
+            res,
+            'Authentication required',
+            401
+        );
+    }
 
     let decoded;
 
@@ -57,6 +89,14 @@ export const authenticate = async (req, res, next) => {
         }
 
         // Attach authenticated user information to the request
+        if (
+            req.browserSession &&
+            req.get('X-KilaCoin-User') &&
+            req.get('X-KilaCoin-User') !== String(session.user_id)
+        ) {
+            return errorResponse(res, 'Session changed', 401);
+        }
+
         req.user = {
             id: session.user_id,
             session_id: session.id,

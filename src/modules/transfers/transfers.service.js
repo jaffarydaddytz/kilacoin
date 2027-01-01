@@ -88,7 +88,7 @@ function validateDate(value) {
     return date.toISOString();
 }
 
-export const recordTransfer = async (userId, data, key) => {
+export const recordTransfer = async (userId, data, key, preview = false) => {
 
     validateBody(data, [
         'source_account_id',
@@ -97,6 +97,7 @@ export const recordTransfer = async (userId, data, key) => {
         'fee_amount',
         'fee_category_id',
         'description',
+        'confirmation',
         'occurred_at'
     ]);
 
@@ -125,8 +126,13 @@ export const recordTransfer = async (userId, data, key) => {
             ? validateId(data.fee_category_id)
             : null,
         description: validateText(data.description),
-        occurred_at: validateDate(data.occurred_at),
+        occurred_at: validateDate(
+            data.occurred_at ?? data.confirmation?.occurred_at
+        ),
         key: validateId(key)
+    }, {
+        preview,
+        confirmation: data.confirmation
     });
 };
 

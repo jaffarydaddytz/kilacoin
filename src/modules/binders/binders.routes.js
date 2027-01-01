@@ -1,3 +1,8 @@
+import {
+    ensureBinders,
+    addManyEnvelopes
+} from './binders.controller.js';
+
 import { Router } from 'express';
 import { authenticate } from '../../middleware/auth.middleware.js';
 
@@ -24,5 +29,19 @@ router.get('/money-binders/:id/envelopes', authenticate, listEnvelopes);
 router.post('/envelopes/:id/allocate', authenticate, allocateEnvelope);
 router.post('/envelopes/:id/release', authenticate, releaseEnvelope);
 router.get('/envelopes/:id/history', authenticate, envelopeHistory);
+
+// Automatic cash account initialization
+router.post(
+    '/money-binders/ensure',
+    authenticate,
+    ensureBinders
+);
+
+// Bulk envelope creation
+router.post(
+    '/money-binders/:id/envelopes/bulk',
+    authenticate,
+    addManyEnvelopes
+);
 
 export default router;

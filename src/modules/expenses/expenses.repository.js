@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { pool } from '../../config/database.js';
 
 export function fail(message, statusCode = 400) {
@@ -265,7 +266,7 @@ async function writeMovement(client, userId, data) {
 }
 
 // Record expense
-export const insertExpense = async (userId, data) => {
+export const insertExpense = async (userId, data, review = {}) => {
 
     return transaction(async client => {
 
@@ -308,6 +309,114 @@ export const insertExpense = async (userId, data) => {
         }
 
         await verifyBalance(client, userId, data);
+
+        // Calculate the impact before posting an expense.
+        const result = await client.query(
+            `SELECT
+                a.name AS account_name,
+                a.currency,
+                c.name AS category_name,
+                e.name AS envelope_name,
+
+                CASE
+                    WHEN p.is_savings
+                      OR p.code = 'SAVINGS'
+                        THEN 'SAVINGS'
+
+                    WHEN p.code = 'INCOME'
+                        THEN 'INCOME'
+
+                    ELSE NULL
+                END AS warning,
+
+                v.current_balance::text
+                    AS balance_before,
+
+                (v.current_balance - $3::numeric)::text
+                    AS balance_after,
+
+                ev.reserved_balance::text
+                    AS envelope_before,
+
+                (ev.reserved_balance - $3::numeric)::text
+                    AS envelope_after
+
+             FROM accounts a
+
+             JOIN v_account_balances v
+               ON v.user_id = a.user_id
+              AND v.account_id = a.id
+
+             JOIN categories c
+               ON c.user_id = a.user_id
+              AND c.id = $5
+
+             LEFT JOIN account_purposes p
+               ON p.id = a.account_purpose_id
+              AND (
+                  p.user_id IS NULL
+                  OR p.user_id = a.user_id
+              )
+
+             LEFT JOIN envelopes e
+               ON e.user_id = a.user_id
+              AND e.id = $4
+
+             LEFT JOIN v_envelope_balances ev
+               ON ev.user_id = e.user_id
+              AND ev.envelope_id = e.id
+
+             WHERE a.user_id = $1
+               AND a.id = $2`,
+            [
+                userId,
+                data.account_id,
+                data.amount,
+                data.envelope_id,
+                data.category_id
+            ]
+        );
+
+        const row = result.rows[0];
+
+        if (
+            !row ||
+            (
+                data.envelope_id &&
+                row.envelope_before == null
+            )
+        ) {
+            fail('Balance unavailable', 409);
+        }
+
+        const snapshot = {
+            ...data,
+            ...row
+        };
+
+        // Preview never creates a financial transaction.
+        if (review.preview) {
+            return snapshot;
+        }
+
+        // Require confirmation for savings and income accounts.
+        // Revalidate any supplied confirmation.
+        if (
+            row.warning ||
+            review.confirmation !== undefined
+        ) {
+            if (
+                !isDeepStrictEqual(
+                    review.confirmation,
+                    snapshot
+                )
+            ) {
+                fail(
+                    'Review the expense and confirm the current amounts',
+                    409
+                );
+            }
+        }
 
         return writeMovement(client, userId, {
             ...data,

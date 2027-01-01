@@ -1,4 +1,9 @@
 import {
+    ensureUserBinders,
+    createManyEnvelopes
+} from './binders.service.js';
+
+import {
     createBinder,
     getBinders,
     getBinder,
@@ -83,4 +88,22 @@ export const releaseEnvelope = handler(
 export const envelopeHistory = handler(
     req => getEnvelopeHistory(req.user.id, req.params.id),
     'Envelope history retrieved successfully'
+);
+
+
+// Prepare Money Binder automatically.
+export const ensureBinders = handler(
+    req => ensureUserBinders(req.user.id),
+    'Money Binder initialized successfully'
+);
+
+// Create multiple envelopes.
+export const addManyEnvelopes = handler(
+    req => createManyEnvelopes(
+        req.user.id,
+        req.params.id,
+        req.body
+    ),
+    'Envelopes created successfully',
+    201
 );
