@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { mountDocumentation } from './config/swagger.js';
 
 import { requestId } from './middleware/request-id.middleware.js';
 import {
@@ -96,6 +97,8 @@ app.get('/ready', async (req, res) => {
 
 //start server for incoming requests and outgoing response
 // Return JSON for unknown endpoints
+mountDocumentation(app);
+
 app.use(notFound);
 
 // Handle unexpected errors
