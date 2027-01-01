@@ -25,6 +25,7 @@ import accountRoutes from './modules/accounts/accounts.routes.js';
 import paydayRoutes from './modules/paydays/paydays.routes.js';
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(requestId);
 const PORT = process.env.PORT || 3000;
