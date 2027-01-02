@@ -67,3 +67,15 @@ export const reverseTransferController = handler(
     'Transfer reversed successfully',
     201
 );
+
+
+// Preview a transfer before confirmation
+export const previewTransfer = handler(
+    req => recordTransfer(
+        req.user.id,
+        req.body,
+        req.get('Idempotency-Key'),
+        true
+    ),
+    'Transfer preview'
+);

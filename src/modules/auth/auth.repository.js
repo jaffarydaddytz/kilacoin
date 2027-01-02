@@ -1,3 +1,7 @@
+import {
+    ensureCashBinders
+} from '../binders/binders.repository.js';
+
 import {pool} from '../../config/database.js';
 
 // Default income categories
@@ -59,7 +63,7 @@ export const createUser = async(user)=>{
         for(const category of incomeCategories){
             await client.query(
                 'INSERT INTO categories(user_id, name, category_type) VALUES ($1, $2, $3)',[createdUser.id, category, 'INCOME']
-            ) 
+            )
         }
 
         //Create default expense categories
@@ -71,13 +75,16 @@ export const createUser = async(user)=>{
 
 
 
+        // Create default Money Binder with zero opening balance.
+        await ensureCashBinders(client, createdUser.id);
+
         await client.query('COMMIT');
 
         return createdUser;
     } catch (error) {
         await client.query('ROLLBACK');
         throw error;
-        
+
     } finally {
         client.release();
     }

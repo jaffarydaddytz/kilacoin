@@ -473,3 +473,239 @@ export const findEnvelopeHistory = async (userId, envelopeId) => {
 
     return result.rows;
 };
+
+
+// Ensure cash accounts have corresponding money binders.
+// This function must run inside a database transaction.
+export async function ensureCashBinders(client, userId) {
+
+    // Serialize provisioning for this user.
+    const owner = await client.query(
+        `SELECT id
+         FROM users
+         WHERE id = $1
+         FOR UPDATE`,
+        [userId]
+    );
+
+    if (!owner.rowCount) {
+        fail('User not found', 404);
+    }
+
+    // Find existing active cash accounts.
+    let cash = await client.query(
+        `SELECT id, name, currency
+         FROM accounts
+         WHERE user_id = $1
+           AND money_type_id = 1
+           AND status = 'ACTIVE'
+         ORDER BY created_at, id
+         FOR UPDATE`,
+        [userId]
+    );
+
+    // Create a default cash account only when none exists.
+    if (!cash.rowCount) {
+
+        const availableName = await client.query(
+            `SELECT candidate
+             FROM (
+                SELECT
+                    n,
+                    CASE
+                        WHEN n = 1 THEN 'Money Binder'
+                        ELSE 'Money Binder ' || n::text
+                    END AS candidate
+                FROM generate_series(1, 1000) AS n
+             ) names
+             WHERE NOT EXISTS (
+                SELECT 1
+                FROM accounts a
+                WHERE a.user_id = $1
+                  AND LOWER(TRIM(a.name)) =
+                      LOWER(names.candidate)
+             )
+             ORDER BY n
+             LIMIT 1`,
+            [userId]
+        );
+
+        if (!availableName.rowCount) {
+            fail('Unable to assign a default binder name', 409);
+        }
+
+        cash = await client.query(
+            `INSERT INTO accounts (
+                user_id,
+                money_type_id,
+                name,
+                currency,
+                opening_balance,
+                opening_balance_date
+             )
+             VALUES (
+                $1,
+                1,
+                $2,
+                COALESCE(
+                    (
+                        SELECT currency
+                        FROM user_settings
+                        WHERE user_id = $1
+                    ),
+                    'TZS'
+                ),
+                0,
+                CURRENT_DATE
+             )
+             RETURNING id, name, currency`,
+            [userId, availableName.rows[0].candidate]
+        );
+    }
+
+    let linked = 0;
+
+    // Preserve existing binders and financial history.
+    for (const account of cash.rows) {
+
+        const result = await client.query(
+            `INSERT INTO money_binders (
+                user_id,
+                account_id,
+                name
+             )
+             VALUES ($1, $2, $3)
+             ON CONFLICT (account_id)
+             DO NOTHING
+             RETURNING id`,
+            [userId, account.id, account.name]
+        );
+
+        linked += result.rowCount;
+    }
+
+    // Report active binders only.
+    const result = await client.query(
+        `SELECT
+            b.id,
+            b.account_id,
+            b.name,
+            a.currency,
+            v.current_balance AS cash_balance
+         FROM money_binders b
+
+         JOIN accounts a
+           ON a.user_id = b.user_id
+          AND a.id = b.account_id
+
+         JOIN v_account_balances v
+           ON v.user_id = a.user_id
+          AND v.account_id = a.id
+
+         WHERE b.user_id = $1
+           AND b.status = 'ACTIVE'
+           AND a.status = 'ACTIVE'
+
+         ORDER BY a.created_at, a.id`,
+        [userId]
+    );
+
+    return {
+        linked_count: linked,
+        binders: result.rows
+    };
+}
+
+// Provision binders for an existing user.
+export const provisionCashBinders = async (userId) => {
+    return transaction(
+        client => ensureCashBinders(client, userId)
+    );
+};
+
+// Create multiple envelopes atomically.
+export const insertManyEnvelopes = async (
+    userId,
+    binderId,
+    names
+) => {
+
+    return transaction(async client => {
+
+        const binder = await client.query(
+            `SELECT b.id
+             FROM money_binders b
+
+             JOIN accounts a
+               ON a.user_id = b.user_id
+              AND a.id = b.account_id
+
+             WHERE b.user_id = $1
+               AND b.id = $2
+               AND b.status = 'ACTIVE'
+               AND a.status = 'ACTIVE'
+               AND a.money_type_id = 1
+
+             FOR UPDATE OF b`,
+            [userId, binderId]
+        );
+
+        if (!binder.rowCount) {
+            fail('Money binder not found', 404);
+        }
+
+        // Compare with existing envelope names.
+        const duplicates = await client.query(
+            `SELECT name
+             FROM envelopes
+             WHERE user_id = $1
+               AND money_binder_id = $2
+               AND LOWER(TRIM(name)) IN (
+                   SELECT LOWER(TRIM(value))
+                   FROM unnest($3::text[]) AS value
+               )`,
+            [userId, binderId, names]
+        );
+
+        if (duplicates.rowCount) {
+            fail(
+                'Envelope already exists: ' +
+                duplicates.rows.map(row => row.name).join(', '),
+                409
+            );
+        }
+
+        // One INSERT for every submitted envelope.
+        const result = await client.query(
+            `INSERT INTO envelopes (
+                user_id,
+                money_binder_id,
+                name,
+                allocation_period,
+                carry_forward
+             )
+             SELECT
+                $1,
+                $2,
+                value,
+                'MONTHLY',
+                TRUE
+             FROM unnest($3::text[]) AS value
+
+             RETURNING
+                id,
+                money_binder_id,
+                name,
+                allocation_period,
+                carry_forward,
+                status,
+                created_at`,
+            [userId, binderId, names]
+        );
+
+        return {
+            created_count: result.rowCount,
+            envelopes: result.rows
+        };
+    });
+};

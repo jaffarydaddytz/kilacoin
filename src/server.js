@@ -15,6 +15,7 @@ import binderRoutes from './modules/binders/binders.routes.js';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { pool } from './config/database.js';
 import { successResponse, errorResponse } from './utils/response.js';
 
@@ -58,8 +59,11 @@ app.use(helmet());
 
 // CORS configuration
 app.use(cors({
-    origin: process.env.FRONTEND_URL
+    origin: process.env.FRONTEND_URL,
+    credentials: true
 }));
+
+app.use(cookieParser());
 
 // Request body parsing
 app.use(express.json({ limit: '100kb' }));

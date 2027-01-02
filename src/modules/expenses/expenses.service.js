@@ -93,7 +93,7 @@ function validateDescription(value) {
 export const getExpenseCategories = userId =>
     findExpenseCategories(userId);
 
-export const recordExpense = async (userId, data, key) => {
+export const recordExpense = async (userId, data, key, preview = false) => {
 
     validateBody(data, [
         'account_id',
@@ -101,6 +101,7 @@ export const recordExpense = async (userId, data, key) => {
         'envelope_id',
         'amount',
         'description',
+        'confirmation',
         'occurred_at'
     ]);
 
@@ -114,6 +115,9 @@ export const recordExpense = async (userId, data, key) => {
         description: validateDescription(data.description),
         occurred_at: validateDate(data.occurred_at),
         idempotency_key: validateId(key)
+    }, {
+        preview,
+        confirmation: data.confirmation
     });
 };
 
